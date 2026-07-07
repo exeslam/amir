@@ -144,7 +144,7 @@
 <div class="marquee bot"><b id="mbot"></b></div>
 
 <!-- Подсказка про звук -->
-<div id="hint">👆👆 ТЫКНИ КУДА УГОДНО — ВКЛЮЧИТСЯ МУЗЫКА 👆👆</div>
+<div id="hint">🔊 коснись экрана — заиграет музыка 🎶</div>
 
 <!-- Кнопка звука -->
 <button id="sound" title="Звук">🔊</button>
@@ -214,38 +214,50 @@ function burst(){
 }
 rain(); burst(); setInterval(burst,2200);   // сыплется бесконечно
 
-// ---- МУЗЫКА: автозапуск + вечный цикл, не выключается сама ----
+// ---- МУЗЫКА ----
+// Браузеры на телефонах ЗАПРЕЩАЮТ звук до первого касания (правило для всех сайтов).
+// Поэтому: стартуем СРАЗУ без звука (это разрешено везде) — трек уже играет,
+// а от первого касания звук включается мгновенно, без задержки.
 const bgm=document.getElementById('bgm');
 const hint=document.getElementById('hint');
 const soundBtn=document.getElementById('sound');
-let userMuted=false, playing=false;
+let userMuted=false, soundOn=false;
 
-function markPlaying(){ playing=true; hint.classList.remove('on'); }
-function tryPlay(){
-  const p=bgm.play();
-  if(p&&p.then){ p.then(markPlaying).catch(()=>{ if(!playing) hint.classList.add('on'); }); }
+function refreshUI(){
+  soundBtn.textContent = (soundOn && !userMuted) ? '🔊' : '🔇';
+  hint.classList.toggle('on', !soundOn && !userMuted);
 }
-// Если ОС/браузер поставил на паузу — сразу возобновляем (музыка не должна останавливаться сама)
-bgm.addEventListener('pause', ()=>{ if(playing && !userMuted) tryPlay(); });
-bgm.addEventListener('ended', ()=>{ bgm.currentTime=0; tryPlay(); });
+function enableSound(){                 // включить реальный звук
+  userMuted=false; soundOn=true; bgm.muted=false;
+  bgm.play().catch(()=>{}); refreshUI();
+}
 
-// Пытаемся запустить сразу
+// 1) Пробуем сразу СО звуком (сработает на десктопе / где разрешено)
 bgm.muted=false;
-window.addEventListener('load', tryPlay);
-tryPlay();
+bgm.play()
+  .then(()=>{ soundOn=true; refreshUI(); })
+  .catch(()=>{
+    // 2) Не дали со звуком → крутим без звука (разрешено везде), звук ждёт касания
+    bgm.muted=true; soundOn=false;
+    bgm.play().catch(()=>{}); refreshUI();
+  });
 
-// Фолбэк: любое первое касание/клик включает музыку (обход блокировки автозвука)
-function onGesture(){ if(bgm.paused && !userMuted){ bgm.muted=false; tryPlay(); } }
+// Первое любое взаимодействие → включаем звук (трек уже играет, поэтому мгновенно)
+function onGesture(){ if(!soundOn && !userMuted) enableSound(); }
 ['pointerdown','touchstart','click','keydown','scroll'].forEach(ev=>
   window.addEventListener(ev,onGesture,{passive:true}));
 
-// Кнопка звука (mute/unmute — музыка при этом продолжает играть)
+// Никогда не останавливается сама
+bgm.addEventListener('pause', ()=>{ if(!userMuted) bgm.play().catch(()=>{}); });
+bgm.addEventListener('ended', ()=>{ bgm.currentTime=0; bgm.play().catch(()=>{}); });
+
+// Кнопка звука: приглушить / вернуть (музыка при этом продолжает играть)
 soundBtn.addEventListener('click',(e)=>{
   e.stopPropagation();
-  userMuted=!userMuted; bgm.muted=userMuted;
-  soundBtn.textContent=userMuted?'🔇':'🔊';
-  if(!userMuted) tryPlay();
+  if(!soundOn || userMuted){ enableSound(); }
+  else { userMuted=true; bgm.muted=true; refreshUI(); }
 });
+refreshUI();
 </script>
 </body>
 </html>
