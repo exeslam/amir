@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>✨🎉 С ДНЁМ РОЖДЕНИЯ 🎉✨</title>
+
+<!-- Кринжовые шрифты с CDN (с кириллицей) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Pangolin&family=Ruslan+Display&display=swap" rel="stylesheet">
+
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; overflow-x:hidden; }
+  body{
+    font-family:'Comic Sans MS','Pangolin',cursive;
+    color:#fff; position:relative; min-height:100dvh;
+    -webkit-user-select:none; user-select:none; touch-action:manipulation;
+  }
+
+  /* ===== КИСЛОТНЫЙ ФОН ===== */
+  .bg{
+    position:fixed; inset:0; z-index:0;
+    background:linear-gradient(-45deg,#ff0000,#ff9900,#ffee00,#33ff00,#00ccff,#cc00ff,#ff0066,#ff0000);
+    background-size:400% 400%;
+    animation:bgShift 5s linear infinite, hue 8s linear infinite;
+  }
+  @keyframes bgShift{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  @keyframes hue{ to{ filter:hue-rotate(360deg); } }
+
+  /* ===== ЛЕТАЮЩИЕ ЭМОДЗИ ===== */
+  .stuff{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  .fly{
+    position:absolute; bottom:-15vh; font-size:3rem;
+    animation:floatUp linear infinite, spin 2s linear infinite;
+    filter:drop-shadow(0 0 6px #fff);
+  }
+  @keyframes floatUp{ to{ transform:translateY(-125vh); } }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===== БЕГУЩИЕ СТРОКИ ===== */
+  .marquee{
+    position:fixed; left:0; width:100%; overflow:hidden; white-space:nowrap; z-index:350;
+    font-family:'Comic Sans MS','Pangolin',cursive; font-weight:bold; font-size:clamp(.9rem,4vw,1.3rem);
+    padding:.35em 0; color:#fff;
+    text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;
+    background:repeating-linear-gradient(45deg,#ff00ff 0 14px,#00ffff 14px 28px);
+    border-block:3px solid #fff000;
+  }
+  .marquee.top{ top:0; } .marquee.bot{ bottom:0; animation:blinkBg .5s steps(1) infinite; }
+  .marquee b{ display:inline-block; padding-left:100%; animation:marq 13s linear infinite; }
+  .marquee.bot b{ animation-direction:reverse; animation-duration:16s; }
+  @keyframes marq{ from{transform:translateX(0)} to{transform:translateX(-100%)} }
+  @keyframes blinkBg{ 50%{ filter:invert(1); } }
+
+  /* ===== ОТКРЫТКА ===== */
+  #card{
+    position:relative; z-index:2;
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:14vh 5vw; gap:3vh;
+  }
+
+  .vip{
+    font-family:'Ruslan Display','Comic Sans MS',cursive; font-size:clamp(1rem,5vw,1.6rem);
+    color:#fff000; text-shadow:2px 2px 0 #000,-2px -2px 0 #f0f,0 0 12px #ff0;
+    animation:blink .7s steps(1) infinite, wobble 1.5s ease-in-out infinite;
+    letter-spacing:2px;
+  }
+
+  .emoji-row{ font-size:clamp(2.8rem,14vw,5rem); }
+  .emoji-row span{ display:inline-block; animation:spin 1.5s linear infinite; }
+  .emoji-row span:nth-child(even){ animation-direction:reverse; animation-duration:1s; }
+
+  h1{
+    font-family:'Lobster','Comic Sans MS',cursive; font-weight:400;
+    font-size:clamp(2.6rem,15vw,5rem); line-height:1.05;
+    background:linear-gradient(90deg,#ff0000,#ff8a00,#ffee00,#00ff2a,#00b3ff,#a200ff,#ff0000);
+    background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    text-shadow:3px 3px 0 #000, 5px 5px 0 #ff00ff,
+                -1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;
+    animation:rainbow 2s linear infinite, wobble 1.1s ease-in-out infinite;
+  }
+  h1 .name{ display:block; margin-top:.1em; }
+  @keyframes rainbow{ to{ background-position:200% center; } }
+  @keyframes wobble{ 0%,100%{ transform:rotate(-3deg) scale(1); } 50%{ transform:rotate(3deg) scale(1.06); } }
+
+  .msg{
+    font-family:'Comic Sans MS','Pangolin',cursive;
+    font-size:clamp(1.05rem,4.8vw,1.5rem); line-height:1.55; font-weight:bold;
+    max-width:600px; color:#fff; text-shadow:2px 2px 0 #ff00a6,-1px -1px 0 #000;
+    background:rgba(0,0,0,.35); padding:5vw 6vw; border-radius:18px;
+    border:6px dotted #fff000;
+    box-shadow:0 0 22px #ff00ff, inset 0 0 22px #00ffff;
+    animation:borderBlink .5s steps(1) infinite;
+  }
+  @keyframes borderBlink{ 0%{border-color:#fff000} 25%{border-color:#ff00ff} 50%{border-color:#00ffff} 75%{border-color:#00ff2a} }
+
+  .signature{ font-family:'Lobster','Comic Sans MS',cursive; font-size:clamp(1.3rem,6vw,2rem);
+    color:#fff; text-shadow:2px 2px 0 #000,0 0 12px #ff0; animation:wobble 1.3s ease-in-out infinite; }
+
+  .counter{
+    font-family:'Comic Sans MS',cursive; font-size:clamp(.85rem,4vw,1.1rem); font-weight:bold;
+    color:#00ff2a; background:#000; padding:.5em 1em; border-radius:8px;
+    border:3px solid #00ff2a; box-shadow:0 0 14px #00ff2a; letter-spacing:1px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:.15; } }
+
+  /* ===== ПОДСКАЗКА (если браузер заблокировал автозвук) ===== */
+  #hint{
+    position:fixed; z-index:360; top:8vh; left:50%; transform:translateX(-50%);
+    display:none; text-align:center; width:90vw; max-width:420px;
+    font-family:'Comic Sans MS','Pangolin',cursive; font-weight:bold; font-size:clamp(1rem,5vw,1.4rem);
+    color:#000; background:#fff000; padding:.7em 1em; border-radius:14px;
+    border:4px solid #ff00ff; box-shadow:0 0 24px #ff00ff;
+    animation:blink .6s steps(1) infinite, wobble 1s ease-in-out infinite;
+  }
+  #hint.on{ display:block; }
+
+  /* ===== КНОПКА ЗВУКА ===== */
+  #sound{
+    position:fixed; bottom:calc(env(safe-area-inset-bottom,0px) + 62px); right:12px; z-index:400;
+    width:58px; height:58px; border-radius:50%; border:3px solid #fff; cursor:pointer;
+    font-size:1.7rem; display:flex; align-items:center; justify-content:center;
+    background:#ff00ff; color:#fff; box-shadow:0 0 18px #ff00ff;
+    animation:blink 1.2s steps(1) infinite;
+  }
+  #sound:active{ transform:scale(.9); }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="stuff" id="stuff"></div>
+
+<!-- МУЗЫКА: автозапуск + вечный цикл -->
+<audio id="bgm" src="song.mp3" loop autoplay preload="auto" playsinline></audio>
+
+<!-- Бегущие строки -->
+<div class="marquee top"><b id="mtop"></b></div>
+<div class="marquee bot"><b id="mbot"></b></div>
+
+<!-- Подсказка про звук -->
+<div id="hint">👆👆 ТЫКНИ КУДА УГОДНО — ВКЛЮЧИТСЯ МУЗЫКА 👆👆</div>
+
+<!-- Кнопка звука -->
+<button id="sound" title="Звук">🔊</button>
+
+<!-- Открытка -->
+<main id="card">
+  <div class="vip">★彡 VIP-ОТКРЫТКА 2000% ЛЮБВИ 彡★</div>
+  <div class="emoji-row"><span>🎉</span><span>🎂</span><span>🎈</span><span>🥳</span><span>🎁</span></div>
+  <h1>С ДНЁМ<br>РОЖДЕНИЯ,<span class="name" id="name">ДРУГ</span>!!!</h1>
+  <p class="msg" id="msg"></p>
+  <div class="signature" id="sign">С теплом и любовью ❤️🔥</div>
+  <div class="counter" id="counter">🔥 ПРОСМОТРОВ: 9 999 999+ 🔥</div>
+</main>
+
+<!-- canvas-confetti с CDN -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<script>
+/* ==========================================================
+   ✏️  НАСТРОЙКИ — меняй здесь
+   ========================================================== */
+const FRIEND_NAME = "АМИР";                        // ← имя друга
+const GREETING =
+  "🎊 Пусть этот год будет щедрым на радость, лёгким на подъёмы и полным моментов, " +
+  "ради которых хочется жить! 💰 Здоровья, сил, денег в карманах и людей, с которыми тепло. " +
+  "🚀 Чтобы всё задуманное сбывалось быстрее, чем ты успеваешь загадывать. ТЫ — КОСМОС!!! 💫🔥";
+const SIGNATURE = "С теплом и любовью ❤️🔥";        // подпись
+/* ========================================================== */
+
+document.getElementById('name').textContent = FRIEND_NAME;
+document.getElementById('msg').textContent  = GREETING;
+document.getElementById('sign').textContent = SIGNATURE;
+const line = "🎉🎂🎈 С ДНЁМ РОЖДЕНИЯ, "+FRIEND_NAME+"!!! 🥳 ЖЕЛАЮ СЧАСТЬЯ ЗДОРОВЬЯ ДЕНЕГ 💰💯🔥 ";
+document.getElementById('mtop').textContent = (line+"★彡 ").repeat(3);
+document.getElementById('mbot').textContent = ("✨💖👑 ЛУЧШЕМУ ЧЕЛОВЕКУ НА ЗЕМЛЕ 👑💖✨ ").repeat(3);
+
+// ---- Летающие эмодзи ----
+(function(){
+  const set=['🎈','❤️','⭐','🎉','💖','🔥','👑','✨','🎂','💰','🥳','💅'];
+  const box=document.getElementById('stuff');
+  for(let i=0;i<16;i++){
+    const s=document.createElement('span'); s.className='fly';
+    s.textContent=set[i%set.length];
+    s.style.left=(Math.random()*94)+'vw';
+    s.style.fontSize=(2+Math.random()*3)+'rem';
+    s.style.animationDuration=(7+Math.random()*8)+'s, '+(0.8+Math.random()*2)+'s';
+    s.style.animationDelay=(-Math.random()*12)+'s, 0s';
+    box.appendChild(s);
+  }
+})();
+
+// ---- КОНФЕТТИ: бесконечный дождь + залпы ----
+const COLORS=['#ff0000','#ff9900','#ffee00','#33ff00','#00ccff','#cc00ff','#ff0066','#ffffff'];
+const rnd=(a,b)=>Math.random()*(b-a)+a;
+function rain(){
+  if(typeof confetti!=='function') return;
+  confetti({ particleCount:4, startVelocity:0, ticks:220, origin:{x:Math.random(),y:-0.05},
+    colors:COLORS, gravity:rnd(.5,.9), scalar:rnd(.7,1.4), drift:rnd(-.7,.7),
+    shapes:['circle','square','star'] });
+  requestAnimationFrame(rain);
+}
+function burst(){
+  if(typeof confetti!=='function') return;
+  confetti({particleCount:70,spread:80,startVelocity:48,origin:{x:0,y:1},angle:60,colors:COLORS});
+  confetti({particleCount:70,spread:80,startVelocity:48,origin:{x:1,y:1},angle:120,colors:COLORS});
+  confetti({particleCount:50,spread:360,startVelocity:35,origin:{x:.5,y:.4},colors:COLORS,shapes:['star']});
+}
+rain(); burst(); setInterval(burst,2200);   // сыплется бесконечно
+
+// ---- МУЗЫКА: автозапуск + вечный цикл, не выключается сама ----
+const bgm=document.getElementById('bgm');
+const hint=document.getElementById('hint');
+const soundBtn=document.getElementById('sound');
+let userMuted=false, playing=false;
+
+function markPlaying(){ playing=true; hint.classList.remove('on'); }
+function tryPlay(){
+  const p=bgm.play();
+  if(p&&p.then){ p.then(markPlaying).catch(()=>{ if(!playing) hint.classList.add('on'); }); }
+}
+// Если ОС/браузер поставил на паузу — сразу возобновляем (музыка не должна останавливаться сама)
+bgm.addEventListener('pause', ()=>{ if(playing && !userMuted) tryPlay(); });
+bgm.addEventListener('ended', ()=>{ bgm.currentTime=0; tryPlay(); });
+
+// Пытаемся запустить сразу
+bgm.muted=false;
+window.addEventListener('load', tryPlay);
+tryPlay();
+
+// Фолбэк: любое первое касание/клик включает музыку (обход блокировки автозвука)
+function onGesture(){ if(bgm.paused && !userMuted){ bgm.muted=false; tryPlay(); } }
+['pointerdown','touchstart','click','keydown','scroll'].forEach(ev=>
+  window.addEventListener(ev,onGesture,{passive:true}));
+
+// Кнопка звука (mute/unmute — музыка при этом продолжает играть)
+soundBtn.addEventListener('click',(e)=>{
+  e.stopPropagation();
+  userMuted=!userMuted; bgm.muted=userMuted;
+  soundBtn.textContent=userMuted?'🔇':'🔊';
+  if(!userMuted) tryPlay();
+});
+</script>
+</body>
+</html>
