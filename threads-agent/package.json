@@ -1,0 +1,16 @@
+{
+  "name": "threads-almaty-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Автономный Threads-агент: жизнь в Алматы и Казахстане. Один прогон в сутки, один вызов модели.",
+  "engines": { "node": ">=20" },
+  "bin": { "threads-agent": "./bin/agent.js" },
+  "scripts": {
+    "generate": "node bin/agent.js generate",
+    "publish": "node bin/agent.js publish",
+    "run": "node bin/agent.js run",
+    "status": "node bin/agent.js status",
+    "test": "node --test test/*.test.js"
+  }
+}
