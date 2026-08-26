@@ -179,7 +179,7 @@ export function screen(output, { items = [], recent = [] } = {}) {
 
     const risky = matchTaboo(text, [FIRST_PERSON_SOFT]) ? 'med' : (r.risk === 'med' ? 'med' : 'low');
     seen.push(text);
-    kept.replies.push({ ...r, text, risk: risky, target_id: target.id });
+    kept.replies.push({ ...r, text, risk: risky, target_id: target.id, target_user: target.username });
   }
 
   for (const p of output.posts ?? []) {
@@ -222,6 +222,11 @@ export function screen(output, { items = [], recent = [] } = {}) {
       rejectRate: submitted ? rejected / submitted : 0,
     },
   };
+}
+
+/** Точечная проверка одного текста — для правки из пульта. */
+export function inspectText(text) {
+  return commonReasons(text);
 }
 
 /**

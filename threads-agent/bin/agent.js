@@ -7,6 +7,7 @@ import { generate } from '../src/generate.js';
 import { myThreads } from '../src/threads.js';
 import { planDay } from '../src/schedule.js';
 import { publishDue } from '../src/publish.js';
+import { serve } from '../src/server.js';
 import { localDay, formatLocal, inWindow } from '../src/almaty.js';
 
 const log = (msg) => console.log(`[${formatLocal()}] ${msg}`);
@@ -93,6 +94,15 @@ async function cmdRun() {
   }
 }
 
+/** Пульт: локальная страница со всей очередью и кнопками. */
+function cmdUi() {
+  const port = Number(rest.find((a) => a.startsWith('--port='))?.split('=')[1] ?? 4747);
+  const host = rest.includes('--open-network') ? '0.0.0.0' : '127.0.0.1';
+  serve({ port, host });
+  log(`пульт: http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (Ctrl+C — выход)`);
+  if (host === '0.0.0.0') log('внимание: авторизации нет, наружу открывать только через свой прокси');
+}
+
 function cmdStatus() {
   const s = state.load();
   const pending = s.queue.filter((i) => i.status === 'pending');
@@ -123,6 +133,7 @@ const commands = {
   generate: () => cmdGenerate({ force: rest.includes('--force') }),
   publish: cmdPublish,
   run: cmdRun,
+  ui: cmdUi,
   status: cmdStatus,
   stop: cmdStop,
   resume: cmdResume,
@@ -130,7 +141,7 @@ const commands = {
 
 const fn = commands[cmd];
 if (!fn) {
-  console.log('Использование: agent <generate|publish|run|status|stop|resume> [--force]');
+  console.log('Использование: agent <generate|publish|run|ui|status|stop|resume> [--force] [--port=4747]');
   process.exit(cmd ? 1 : 0);
 }
 try {

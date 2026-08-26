@@ -41,6 +41,7 @@ export function planDay(kept, { now = new Date(), day = localDay(now) } = {}) {
       kind: 'reply',
       text: r.text,
       targetUrl: r.target_url,
+      targetUser: r.target_user ?? '',
       replyToId: r.target_id,
       why: r.why ?? '',
       risk: r.risk ?? 'low',

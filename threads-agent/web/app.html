@@ -1,0 +1,740 @@
+<title>Пульт Threads-агента</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root {
+  color-scheme: light;
+  --ground: #eef2f0;
+  --surface: #fbfcfb;
+  --surface-2: #f4f7f5;
+  --line: #d6ddda;
+  --line-soft: #e4eae7;
+  --ink: #111a18;
+  --ink-2: #4a5854;
+  --ink-3: #788783;
+  --reply: #007c62;
+  --reply-soft: #dfeee9;
+  --on-accent: #ffffff;
+  --post: #be4e1e;
+  --post-soft: #f7e4da;
+  --warn: #9a6b00;
+  --warn-soft: #f6ecd6;
+  --danger: #b23a2c;
+  --danger-soft: #f7e2de;
+  --shadow: 0 1px 2px rgba(17, 26, 24, .06), 0 8px 24px -16px rgba(17, 26, 24, .3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #0d1412;
+    --surface: #131c1a;
+    --surface-2: #182320;
+    --line: #25332f;
+    --line-soft: #1e2b28;
+    --ink: #e6edea;
+    --ink-2: #a2b2ad;
+    --ink-3: #76857f;
+    --reply: #35a88c;
+    --reply-soft: #10302a;
+    --on-accent: #08130f;
+    --post: #ce7440;
+    --post-soft: #331e14;
+    --warn: #d5a02c;
+    --warn-soft: #2e2513;
+    --danger: #e0705f;
+    --danger-soft: #331a17;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0d1412;
+  --surface: #131c1a;
+  --surface-2: #182320;
+  --line: #25332f;
+  --line-soft: #1e2b28;
+  --ink: #e6edea;
+  --ink-2: #a2b2ad;
+  --ink-3: #76857f;
+  --reply: #35a88c;
+  --reply-soft: #10302a;
+  --on-accent: #08130f;
+  --post: #ce7440;
+  --post-soft: #331e14;
+  --warn: #d5a02c;
+  --warn-soft: #2e2513;
+  --danger: #e0705f;
+  --danger-soft: #331a17;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'Golos Text', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 72px; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+a { color: var(--reply); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--reply); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- шапка ---------- */
+.head { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
+.brand { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+h1 { font-size: 27px; font-weight: 700; letter-spacing: -.02em; }
+.clock { display: flex; align-items: baseline; gap: 10px; color: var(--ink-2); font-size: 13px; }
+.clock b { font-size: 20px; font-weight: 600; color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 8px 14px; border-radius: 7px; cursor: pointer; font-weight: 500; font-size: 14px;
+  transition: background .12s ease, border-color .12s ease, transform .12s ease;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--ink-3); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--reply); border-color: var(--reply); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+.btn.danger:hover { background: var(--danger-soft); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 9px;
+  border-radius: 999px; font-size: 13px; font-weight: 500; border: 1px solid transparent;
+}
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.live { color: var(--reply); background: var(--reply-soft); border-color: color-mix(in srgb, var(--reply) 25%, transparent); }
+.pill.dry { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+.pill.halt { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+
+/* ---------- панели ---------- */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--line-soft);
+}
+.panel-head h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.panel-head .meta { font-size: 12px; color: var(--ink-3); }
+
+.banner {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 13px 18px; border-radius: 10px; border: 1px solid; font-size: 14px;
+}
+.banner.halt { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+.banner.demo { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+.banner strong { font-weight: 600; }
+
+/* ---------- показатели ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tile { padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 4px; }
+.tile .label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.tile .value { font-size: 28px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--ink-3); margin-left: 2px; }
+.tile .note { font-size: 12px; color: var(--ink-2); }
+.meter { height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; margin-top: 6px; }
+.meter > i { display: block; height: 100%; border-radius: 2px; background: var(--reply); }
+.meter.warn > i { background: var(--warn); }
+.meter.danger > i { background: var(--danger); }
+
+/* ---------- эфир ---------- */
+.air { padding: 22px 18px 18px; }
+.lane { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 12px; }
+.lane + .lane { margin-top: 6px; }
+.lane-name { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.swatch { width: 9px; height: 9px; border-radius: 2px; }
+.swatch.reply { background: var(--reply); }
+.swatch.post { background: var(--post); }
+.track { position: relative; height: 38px; border-bottom: 1px solid var(--line-soft); }
+.track .now { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-3); opacity: .55; }
+.lane.replies .track .now::after {
+  content: 'сейчас'; position: absolute; top: -16px; left: 4px; font-size: 10px; color: var(--ink-3);
+  font-family: 'IBM Plex Mono', monospace; letter-spacing: .06em; white-space: nowrap;
+}
+.mark {
+  position: absolute; top: 9px; width: 11px; height: 20px; margin-left: -5.5px; border-radius: 3px;
+  border: 2px solid var(--reply); background: transparent; cursor: pointer; padding: 0;
+  transition: transform .12s ease;
+}
+.mark:hover, .mark.active { transform: scale(1.22); }
+.lane.posts .mark { border-color: var(--post); }
+.mark.done { background: var(--reply); }
+.lane.posts .mark.done { background: var(--post); }
+.mark.skipped { border-style: dashed; opacity: .5; }
+.mark.failed { border-color: var(--danger); background: var(--danger-soft); }
+.axis { display: grid; grid-template-columns: 72px 1fr; gap: 12px; margin-top: 8px; }
+.ticks { position: relative; height: 16px; }
+.ticks span {
+  position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--ink-3);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.tip {
+  position: absolute; z-index: 20; pointer-events: none; max-width: 300px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
+  padding: 9px 11px; font-size: 13px; line-height: 1.4; display: none;
+}
+.tip .tip-head { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3); margin-bottom: 4px; letter-spacing: .06em; }
+
+/* ---------- очередь ---------- */
+.queue { display: flex; flex-direction: column; }
+.card { display: grid; grid-template-columns: 62px 1fr; gap: 14px; padding: 15px 18px; border-bottom: 1px solid var(--line-soft); }
+.card:last-child { border-bottom: 0; }
+.card.flash { animation: flash 1.4s ease; }
+@keyframes flash { from { background: var(--reply-soft); } to { background: transparent; } }
+.card.is-skipped .text { opacity: .5; text-decoration: line-through solid var(--ink-3); }
+.when { font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: var(--ink-2); padding-top: 1px; }
+.body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.chip {
+  font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  font-family: 'IBM Plex Mono', monospace; padding: 3px 8px; border-radius: 5px;
+}
+.chip.reply { color: var(--reply); background: var(--reply-soft); }
+.chip.post { color: var(--post); background: var(--post-soft); }
+.chip.plain { color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line-soft); }
+.chip.risk { color: var(--warn); background: var(--warn-soft); }
+.chip.done { color: var(--reply); background: var(--reply-soft); }
+.chip.failed { color: var(--danger); background: var(--danger-soft); }
+.text { margin: 0; font-size: 15px; line-height: 1.55; max-width: 68ch; }
+.target { font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.target .why { color: var(--ink-3); font-style: italic; }
+.actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.editor { display: flex; flex-direction: column; gap: 7px; max-width: 68ch; }
+.editor textarea {
+  width: 100%; min-height: 110px; resize: vertical; padding: 10px 12px; font: inherit; line-height: 1.5;
+  color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+}
+.editor .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-3); }
+.editor .count.over { color: var(--danger); font-weight: 600; }
+.err { font-size: 13px; color: var(--danger); }
+
+/* ---------- нижние колонки ---------- */
+.cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: start; }
+.drop { padding: 6px 18px 16px; display: flex; flex-direction: column; }
+.drop-group { border-bottom: 1px solid var(--line-soft); padding: 11px 0; }
+.drop-group:last-child { border-bottom: 0; }
+.drop-group summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; list-style: none; }
+.drop-group summary::-webkit-details-marker { display: none; }
+.drop-group summary .n {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--danger);
+  background: var(--danger-soft); border-radius: 5px; padding: 1px 7px;
+}
+.drop-group summary .reason { font-size: 14px; font-weight: 500; }
+.drop-group blockquote {
+  margin: 8px 0 0 30px; padding-left: 12px; border-left: 2px solid var(--line);
+  font-size: 13px; color: var(--ink-2); line-height: 1.5;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: right; padding: 8px 18px; border-bottom: 1px solid var(--line-soft); }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+.rate { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.rate .bar { width: 54px; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
+.rate .bar > i { display: block; height: 100%; background: var(--ink-3); }
+.rate.hot .bar > i { background: var(--danger); }
+
+.empty { padding: 26px 18px; color: var(--ink-3); font-size: 14px; }
+.foot-note { font-size: 12.5px; color: var(--ink-3); line-height: 1.6; max-width: 78ch; }
+
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(12px);
+  background: var(--ink); color: var(--ground); padding: 10px 16px; border-radius: 8px;
+  font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 50;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 860px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .cols { grid-template-columns: 1fr; }
+  .card { grid-template-columns: 1fr; gap: 8px; }
+  .when { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="brand">
+      <span class="eyebrow">Threads · Алматы и Казахстан</span>
+      <h1>Пульт агента</h1>
+      <div class="clock">
+        <b class="mono" id="clock">—</b>
+        <span id="clock-note">по Алматы</span>
+      </div>
+    </div>
+    <div class="controls" id="controls"></div>
+  </header>
+
+  <div id="banners"></div>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Эфир сегодня</h2>
+      <span class="meta" id="air-meta"></span>
+    </div>
+    <div class="air">
+      <div class="lane replies">
+        <div class="lane-name"><span class="swatch reply"></span>Реплаи</div>
+        <div class="track" id="lane-reply"></div>
+      </div>
+      <div class="lane posts">
+        <div class="lane-name"><span class="swatch post"></span>Посты</div>
+        <div class="track" id="lane-post"></div>
+      </div>
+      <div class="axis">
+        <div></div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Очередь</h2>
+      <span class="meta" id="queue-meta"></span>
+    </div>
+    <div class="queue" id="queue"></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Выброшено фильтром</h2>
+        <span class="meta" id="drop-meta"></span>
+      </div>
+      <div class="drop" id="drop"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Прогоны</h2>
+        <span class="meta">брак = отсеяно фильтром</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="runs">
+          <thead><tr><th>День</th><th>Предложено</th><th>В эфир</th><th>Брак</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot-note" id="foot"></p>
+</div>
+
+<div class="tip" id="tip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Демо-данные: страница работает и без сервера (например, как опубликованный превью).
+// Тексты — примеры того, что агент реально ставит в очередь, и подчиняются тем же правилам.
+const DEMO = {
+  demo: true,
+  day: '2026-08-26',
+  localTime: '14:20',
+  nowMinutes: 14 * 60 + 20,
+  inWindow: true,
+  dryRun: true,
+  blocked: null,
+  model: 'claude-opus-5',
+  window: [9, 23],
+  lastRunDay: '2026-08-26',
+  stats: { submitted: 16, kept: 11, rejected: 5, modelDropped: 4, rejectRate: 0.3125 },
+  quota: { posts: { used: 1, quota: 250 }, replies: { used: 4, quota: 1000 } },
+  usage: { input_tokens: 4120, cache_read_input_tokens: 5980, output_tokens: 2360 },
+  notes: 'CONTEXT сегодня перекошен в сторону смога и аренды: четыре из двадцати источников про одно и то же. Два поста про инверсию писать не стал.',
+  queue: [
+    { id: 'reply-0', kind: 'reply', minutes: 560, localTime: '09:20', status: 'published', risk: 'low',
+      targetUrl: 'https://www.threads.net/@almaty_life/post/C8s1', targetUser: 'almaty_life',
+      why: 'спрашивают, почему зимой хуже — можно дать механизм',
+      text: 'Дело не в том, что зимой больше топят, а в том, что воздух перестаёт перемешиваться. Холодный слой ложится на дно котловины, сверху накрывает тёплый — и выбросы остаются внизу. Летом тот же объём уносит вверх, поэтому его не видно.' },
+    { id: 'reply-1', kind: 'reply', minutes: 605, localTime: '10:05', status: 'published', risk: 'low',
+      targetUrl: 'https://www.threads.net/@kz_rent/post/C8s2', targetUser: 'kz_rent',
+      why: 'цифра уже названа в обсуждении, добавляем причину',
+      text: 'Цифра 350 000 в Медеуском держится не близостью к горам, а тем, что нового фонда там почти не строят: предложение не растёт, спрос на «повыше и потише» стабильный. В Алмалинском фонд шире — и разброс цен там тоже шире.' },
+    { id: 'reply-2', kind: 'reply', minutes: 675, localTime: '11:15', status: 'published', risk: 'low',
+      targetUrl: 'https://www.threads.net/@almatytraffic/post/C8s3', targetUser: 'almatytraffic',
+      why: 'жалуются на пробку — есть объяснение через исходную схему улицы',
+      text: 'Аль-Фараби задумывалась как обход города, а не как улица внутри него. Пока южнее почти ничего не было, схема работала. Сейчас поток идёт не вдоль неё, а поперёк — с юга на север и обратно, и любая развязка упирается в это.' },
+    { id: 'reply-3', kind: 'reply', minutes: 760, localTime: '12:40', status: 'published', risk: 'low',
+      targetUrl: 'https://www.threads.net/@aqua_kz/post/C8s4', targetUser: 'aqua_kz',
+      why: 'обсуждают накипь — фактура про происхождение воды',
+      text: 'Накипь берётся из карбонатов: вода приходит с гор и из подземных горизонтов, по дороге собирает кальций и магний. Это не про качество очистки, а про геологию — жёсткость снижается только на выходе из фильтра, а не на станции.' },
+    { id: 'reply-4', kind: 'reply', minutes: 810, localTime: '13:30', status: 'failed', risk: 'low',
+      error: '429 rate limit — 3 попытки',
+      targetUrl: 'https://www.threads.net/@scooters_almaty/post/C8s5', targetUser: 'scooters_almaty',
+      why: 'спор про самокаты — есть контраргумент к «запретить всё»',
+      text: 'У самокатов две разные проблемы, и их обычно смешивают. Первая — где ездят, вторая — где бросают. Первая решается полосой, вторая — парковочными местами. Запрет закрывает обе разом, но вместе с ними и сам способ доехать до метро.' },
+    { id: 'reply-5', kind: 'reply', minutes: 890, localTime: '14:50', status: 'pending', risk: 'low',
+      targetUrl: 'https://www.threads.net/@apple_of_kz/post/C8s6', targetUser: 'apple_of_kz',
+      why: 'ностальгия по апорту — можно добавить, что с ним случилось',
+      text: 'Апорт не «выродился» сам по себе. Он рос в узкой полосе предгорий, где сходились высота, склон и полив. Сады оттуда ушли под застройку, а сорт без этой полосы просто не даёт того самого вкуса — дерево живёт, а яблоко получается другое.' },
+    { id: 'reply-6', kind: 'reply', minutes: 970, localTime: '16:10', status: 'pending', risk: 'low',
+      targetUrl: 'https://www.threads.net/@gorod_almaty/post/C8s7', targetUser: 'gorod_almaty',
+      why: 'удивляются разнице температур внутри города',
+      text: 'Разница между низом и верхом города — это не ощущение. Воздух остывает примерно на 6 градусов на километр подъёма, а перепад по городу больше 500 метров. Отсюда и снег, который наверху лежит, а внизу к обеду исчезает.' },
+    { id: 'reply-7', kind: 'reply', minutes: 1085, localTime: '18:05', status: 'skipped', risk: 'med',
+      targetUrl: 'https://www.threads.net/@brt_kz/post/C8s8', targetUser: 'brt_kz',
+      why: 'спор про выделенки — но ветка уже ушла в перепалку',
+      text: 'Выделенка выигрывает не у машины, а у времени ожидания: автобус перестаёт стоять в общей пробке, интервал становится предсказуемым. Спорить стоит не про саму полосу, а про то, сколько машин на ней реально помещается в час пик.' },
+    { id: 'reply-8', kind: 'reply', minutes: 1240, localTime: '20:40', status: 'pending', risk: 'med',
+      targetUrl: 'https://www.threads.net/@old_alma_ata/post/C8s9', targetUser: 'old_alma_ata',
+      why: 'вспоминают арыки — есть техническая подоплёка',
+      text: 'Арычная сеть в Алматы была не украшением, а системой: вода шла самотёком сверху вниз по уклону и поила деревья вдоль улиц. Там, где арык закатали, полив держится только на машинах — и деревья это чувствуют раньше людей.' },
+    { id: 'post-0', kind: 'post', minutes: 700, localTime: '11:40', status: 'published',
+      format: 'объяснение городского явления', hook: 'Смог висит зимой не потому, что зимой больше топят',
+      text: 'Смог висит зимой не потому, что зимой больше топят. Город стоит в котловине: с трёх сторон горы, воздух и так уходит плохо. В мороз добавляется инверсия — тёплый слой накрывает холодный сверху, как крышка. Вертикального перемешивания нет, и всё, что выброшено за день, остаётся на дне.' },
+    { id: 'post-1', kind: 'post', minutes: 930, localTime: '15:30', status: 'pending',
+      format: 'городской спор', hook: 'Застройка предгорий: обе стороны правы ровно наполовину',
+      text: 'Застройка предгорий: обе стороны правы ровно наполовину. За — там дороже, спрос есть, а плотность вниз по городу и так предельная. Против — предгорья это коридор, по которому воздух стекает в котловину, и каждый новый квартал делает его уже. Что перевешивает для вас?' },
+    { id: 'post-2', kind: 'post', minutes: 1155, localTime: '19:15', status: 'pending',
+      format: 'история и топонимика', hook: 'Землетрясение 1887 года переписало Верный',
+      text: 'Землетрясение 1887 года переписало Верный: кирпичные дома сложились, деревянные устояли. Из этого вывели правило — строить из дерева и невысоко. Кафедральный собор в Парке 28 панфиловцев — прямое следствие того урока, а не архитектурный каприз.' },
+  ],
+  dropped: [
+    { reason: 'личный опыт: выдуманная деталь от первого лица', text: 'Вчера заметил, что смог стал плотнее — стоял на Аль-Фараби и не видел дальше двух кварталов.' },
+    { reason: 'личный опыт: выдуманная деталь от первого лица', text: 'Мой сосед рассказывал, что во дворе снесли последние тополя, теперь там парковка.' },
+    { reason: 'стоп-лист: политика', text: 'Застройку предгорий обсуждают давно, но решение принимает акимат, а не горожане.' },
+    { reason: 'деньги/проценты без source_url', text: 'Аренда в Медеуском выросла на 47 процентов за год, а в Ауэзовском осталась прежней.' },
+    { reason: 'дубль смысла с RECENT', text: 'Зимой смог держится из-за температурной инверсии в котловине.' },
+  ],
+  runs: [
+    { day: '2026-08-26', submitted: 16, kept: 11, rejectRate: 0.3125 },
+    { day: '2026-08-25', submitted: 16, kept: 12, rejectRate: 0.25 },
+    { day: '2026-08-24', submitted: 15, kept: 8, rejectRate: 0.4667 },
+    { day: '2026-08-23', submitted: 16, kept: 13, rejectRate: 0.1875 },
+    { day: '2026-08-22', submitted: 16, kept: 5, rejectRate: 0.6875 },
+  ],
+};
+
+const LIMIT = 450;
+let state = null;
+let editing = null;
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(path, body) {
+  const res = await fetch(path, body ? {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  } : undefined);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? `${res.status}`);
+  return data;
+}
+
+async function load() {
+  try {
+    state = await api('/api/state');
+  } catch {
+    state = structuredClone(DEMO);
+  }
+  render();
+}
+
+/* ---------- действия ---------- */
+
+async function command(name, label) {
+  if (state.demo) { toast(`Демо: «${label}» отправилась бы агенту`); return; }
+  toast(`${label}…`);
+  try {
+    const res = await api('/api/command', { name });
+    state = res.state;
+    render();
+    toast(res.message ?? 'Готово');
+  } catch (err) {
+    toast(`Не вышло: ${err.message}`);
+  }
+}
+
+async function itemAction(id, action, text) {
+  const item = state.queue.find((i) => i.id === id);
+  if (state.demo) {
+    if (action === 'skip') item.status = 'skipped';
+    if (action === 'restore') item.status = 'pending';
+    if (action === 'edit') { item.text = text; editing = null; }
+    if (action === 'publish') { item.status = 'published'; item.minutes = state.nowMinutes; item.localTime = state.localTime; }
+    render();
+    toast('Демо: изменение только на экране');
+    return;
+  }
+  try {
+    const res = await api(`/api/item/${encodeURIComponent(id)}`, { action, text });
+    state = res.state;
+    if (action === 'edit') editing = null;
+    render();
+    toast(res.message ?? 'Готово');
+  } catch (err) {
+    if (action === 'edit') { $(`#err-${CSS.escape(id)}`).textContent = err.message; return; }
+    toast(`Не вышло: ${err.message}`);
+  }
+}
+
+/* ---------- отрисовка ---------- */
+
+function render() {
+  const s = state;
+  $('#clock').textContent = s.localTime;
+  $('#clock-note').textContent = `по Алматы · ${s.day} · окно ${s.window[0]}:00–${s.window[1]}:00`;
+
+  const halted = Boolean(s.blocked);
+  $('#controls').innerHTML = `
+    <span class="pill ${halted ? 'halt' : s.dryRun ? 'dry' : 'live'}">
+      <span class="dot"></span>${halted ? 'Остановлен' : s.dryRun ? 'Сухой прогон' : 'В эфире'}
+    </span>
+    <button class="btn" data-cmd="generate">Прогон</button>
+    <button class="btn primary" data-cmd="publish">Опубликовать</button>
+    ${halted
+      ? '<button class="btn" data-cmd="resume">Возобновить</button>'
+      : '<button class="btn danger" data-cmd="stop">Стоп</button>'}`;
+
+  const banners = [];
+  if (halted) banners.push(`<div class="banner halt"><span><strong>Агент остановлен.</strong> ${esc(s.blocked)}</span><button class="btn small" data-cmd="resume">Возобновить</button></div>`);
+  if (s.demo) banners.push('<div class="banner demo"><span><strong>Демо-данные.</strong> Пульт не подключён к агенту: показан пример суток. Кнопки ничего не отправляют.</span></div>');
+  if (s.dryRun && !halted) banners.push('<div class="banner demo"><span><strong>DRY_RUN=1.</strong> Очередь строится и логируется, в Threads ничего не уходит. Снимается в .env.</span></div>');
+  $('#banners').innerHTML = banners.join('');
+
+  renderTiles(s);
+  renderAir(s);
+  renderQueue(s);
+  renderDropped(s);
+  renderRuns(s);
+
+  $('#foot').textContent = s.notes
+    ? `Заметка модели за прогон: ${s.notes}`
+    : 'Заметок за последний прогон нет.';
+
+  document.querySelectorAll('[data-cmd]').forEach((b) => {
+    b.onclick = () => command(b.dataset.cmd, b.textContent.trim());
+  });
+}
+
+function renderTiles(s) {
+  const pending = s.queue.filter((i) => i.status === 'pending');
+  const published = s.queue.filter((i) => i.status === 'published');
+  const failed = s.queue.filter((i) => i.status === 'failed');
+  const rate = s.stats?.rejectRate ?? 0;
+  const rateClass = rate > 0.7 ? 'danger' : rate > 0.45 ? 'warn' : '';
+  const cache = s.usage?.cache_read_input_tokens ?? 0;
+  const input = s.usage?.input_tokens ?? 0;
+  const cacheShare = cache + input ? cache / (cache + input) : 0;
+
+  $('#tiles').innerHTML = `
+    <div class="panel tile">
+      <span class="label">В очереди</span>
+      <span class="value">${pending.length}<small> / ${s.queue.length}</small></span>
+      <span class="note">${failed.length ? `${failed.length} с ошибкой` : 'ошибок нет'}</span>
+    </div>
+    <div class="panel tile">
+      <span class="label">Ушло в эфир</span>
+      <span class="value">${published.length}</span>
+      <span class="note">${s.quota
+        ? `квота Threads: ${s.quota.replies.used} реплаев, ${s.quota.posts.used} постов`
+        : 'квота не запрашивалась — сухой прогон'}</span>
+    </div>
+    <div class="panel tile">
+      <span class="label">Брак прогона</span>
+      <span class="value">${pct(rate)}</span>
+      <span class="note">${s.stats?.rejected ?? 0} из ${s.stats?.submitted ?? 0} · автостоп на 70%</span>
+      <span class="meter ${rateClass}"><i style="width:${Math.min(100, rate * 100)}%"></i></span>
+    </div>
+    <div class="panel tile">
+      <span class="label">Из кэша</span>
+      <span class="value">${pct(cacheShare)}</span>
+      <span class="note">вход ${input.toLocaleString('ru')} · выход ${(s.usage?.output_tokens ?? 0).toLocaleString('ru')}</span>
+      <span class="meter"><i style="width:${Math.round(cacheShare * 100)}%"></i></span>
+    </div>`;
+}
+
+function renderAir(s) {
+  const [h0, h1] = s.window;
+  const start = h0 * 60;
+  const span = (h1 - h0) * 60;
+  const x = (min) => `${Math.max(0, Math.min(100, ((min - start) / span) * 100))}%`;
+
+  for (const kind of ['reply', 'post']) {
+    const track = $(`#lane-${kind}`);
+    const marks = s.queue.filter((i) => i.kind === kind).map((i) => `
+      <button class="mark ${i.status === 'published' ? 'done' : ''} ${i.status === 'skipped' ? 'skipped' : ''} ${i.status === 'failed' ? 'failed' : ''}"
+        style="left:${x(i.minutes)}" data-mark="${esc(i.id)}"
+        aria-label="${i.kind === 'post' ? 'Пост' : 'Реплай'} в ${esc(i.localTime)}"></button>`).join('');
+    const now = s.inWindow ? `<span class="now" style="left:${x(s.nowMinutes)}"></span>` : '';
+    track.innerHTML = now + marks;
+  }
+
+  const ticks = [];
+  for (let h = h0; h <= h1; h += 2) ticks.push(`<span style="left:${x(h * 60)}">${String(h).padStart(2, '0')}:00</span>`);
+  $('#ticks').innerHTML = ticks.join('');
+
+  const pending = s.queue.filter((i) => i.status === 'pending').length;
+  $('#air-meta').textContent = pending
+    ? `${pending} впереди · паузы между реплаями 20–90 минут`
+    : 'на сегодня всё';
+
+  const tip = $('#tip');
+  document.querySelectorAll('[data-mark]').forEach((el) => {
+    const item = s.queue.find((i) => i.id === el.dataset.mark);
+    el.onmouseenter = () => {
+      tip.innerHTML = `<div class="tip-head">${esc(item.localTime)} · ${item.kind === 'post' ? 'ПОСТ' : 'РЕПЛАЙ'} · ${esc(statusLabel(item.status))}</div>${esc(item.text.slice(0, 150))}${item.text.length > 150 ? '…' : ''}`;
+      tip.style.display = 'block';
+      const r = el.getBoundingClientRect();
+      const top = window.scrollY + r.bottom + 8;
+      const left = Math.max(12, Math.min(window.innerWidth - 316, window.scrollX + r.left - 150));
+      tip.style.top = `${top}px`;
+      tip.style.left = `${left}px`;
+    };
+    el.onmouseleave = () => { tip.style.display = 'none'; };
+    el.onclick = () => {
+      const card = document.getElementById(`card-${item.id}`);
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+    };
+  });
+}
+
+function statusLabel(status) {
+  return { pending: 'ждёт', published: 'опубликовано', skipped: 'пропущено', failed: 'ошибка', quota: 'квота', 'dry-run': 'сухой прогон' }[status] ?? status;
+}
+
+function renderQueue(s) {
+  const q = [...s.queue].sort((a, b) => a.minutes - b.minutes);
+  $('#queue-meta').textContent = `${q.length} материалов на ${s.day}`;
+  if (!q.length) { $('#queue').innerHTML = '<p class="empty">Очередь пуста — запустите прогон.</p>'; return; }
+
+  $('#queue').innerHTML = q.map((i) => {
+    const isReply = i.kind === 'reply';
+    const chips = [
+      `<span class="chip ${isReply ? 'reply' : 'post'}">${isReply ? 'реплай' : 'пост'}</span>`,
+      !isReply && i.format ? `<span class="chip plain">${esc(i.format)}</span>` : '',
+      i.risk === 'med' ? '<span class="chip risk">risk med</span>' : '',
+      i.status === 'published' ? '<span class="chip done">опубликовано</span>' : '',
+      i.status === 'failed' ? `<span class="chip failed">ошибка: ${esc(i.error ?? '')}</span>` : '',
+      i.status === 'skipped' ? '<span class="chip plain">пропущено</span>' : '',
+    ].filter(Boolean).join('');
+
+    const target = isReply ? `
+      <div class="target">
+        <span>под <a href="${esc(i.targetUrl)}" target="_blank" rel="noopener">@${esc(i.targetUser ?? 'пост')}</a></span>
+        <span class="why">— ${esc(i.why ?? '')}</span>
+      </div>` : '';
+
+    const body = editing === i.id ? `
+      <div class="editor">
+        <textarea id="ta-${esc(i.id)}" maxlength="600">${esc(i.text)}</textarea>
+        <div class="foot">
+          <span class="count" id="count-${esc(i.id)}">${i.text.length} / ${LIMIT}</span>
+          <span class="actions">
+            <button class="btn small primary" data-save="${esc(i.id)}">Сохранить</button>
+            <button class="btn small" data-cancel="1">Отмена</button>
+          </span>
+        </div>
+        <div class="err" id="err-${esc(i.id)}"></div>
+      </div>` : `<p class="text">${esc(i.text)}</p>`;
+
+    const actions = i.status === 'published' ? '' : `
+      <div class="actions">
+        ${editing === i.id ? '' : `<button class="btn small" data-edit="${esc(i.id)}">Править</button>`}
+        ${i.status === 'skipped'
+          ? `<button class="btn small" data-act="restore" data-id="${esc(i.id)}">Вернуть</button>`
+          : `<button class="btn small" data-act="skip" data-id="${esc(i.id)}">Пропустить</button>`}
+        ${i.status === 'pending' ? `<button class="btn small" data-act="publish" data-id="${esc(i.id)}">Опубликовать сейчас</button>` : ''}
+      </div>`;
+
+    return `
+      <article class="card ${i.status === 'skipped' ? 'is-skipped' : ''}" id="card-${esc(i.id)}">
+        <div class="when mono">${esc(i.localTime)}</div>
+        <div class="body">
+          <div class="row">${chips}</div>
+          ${body}
+          ${target}
+          ${actions}
+        </div>
+      </article>`;
+  }).join('');
+
+  document.querySelectorAll('[data-act]').forEach((b) => {
+    b.onclick = () => itemAction(b.dataset.id, b.dataset.act);
+  });
+  document.querySelectorAll('[data-edit]').forEach((b) => {
+    b.onclick = () => { editing = b.dataset.edit; render(); $(`#ta-${CSS.escape(editing)}`).focus(); };
+  });
+  document.querySelectorAll('[data-cancel]').forEach((b) => {
+    b.onclick = () => { editing = null; render(); };
+  });
+  document.querySelectorAll('[data-save]').forEach((b) => {
+    const id = b.dataset.save;
+    const ta = $(`#ta-${CSS.escape(id)}`);
+    const count = $(`#count-${CSS.escape(id)}`);
+    ta.oninput = () => {
+      count.textContent = `${ta.value.length} / ${LIMIT}`;
+      count.classList.toggle('over', ta.value.length > LIMIT);
+    };
+    b.onclick = () => itemAction(id, 'edit', ta.value.trim());
+  });
+}
+
+function renderDropped(s) {
+  const groups = new Map();
+  for (const d of s.dropped ?? []) {
+    if (!groups.has(d.reason)) groups.set(d.reason, []);
+    groups.get(d.reason).push(d.text);
+  }
+  $('#drop-meta').textContent = `${(s.dropped ?? []).length} за последний прогон`;
+  if (!groups.size) { $('#drop').innerHTML = '<p class="empty">Фильтр ничего не снял — редкий день.</p>'; return; }
+
+  $('#drop').innerHTML = [...groups.entries()]
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([reason, texts]) => `
+      <details class="drop-group">
+        <summary><span class="n">${texts.length}</span><span class="reason">${esc(reason)}</span></summary>
+        ${texts.map((t) => `<blockquote>${esc(t)}</blockquote>`).join('')}
+      </details>`).join('');
+}
+
+function renderRuns(s) {
+  const rows = (s.runs ?? []).slice().reverse().map((r) => {
+    const rate = r.rejectRate ?? 0;
+    return `<tr>
+      <td class="num">${esc(r.day)}</td>
+      <td class="num">${r.submitted ?? '—'}</td>
+      <td class="num">${r.kept ?? '—'}</td>
+      <td><span class="rate ${rate > 0.45 ? 'hot' : ''}"><span class="bar"><i style="width:${Math.round(rate * 100)}%"></i></span><span class="mono">${pct(rate)}</span></span></td>
+    </tr>`;
+  }).join('');
+  $('#runs tbody').innerHTML = rows || '<tr><td colspan="4" class="empty">Прогонов ещё не было.</td></tr>';
+}
+
+load();
+if (!location.protocol.startsWith('http') || location.port) setInterval(() => { if (!editing && !state?.demo) load(); }, 30000);
+</script>

@@ -30,6 +30,17 @@ export function localHour(date = new Date()) {
   return h === 24 ? 0 : h;
 }
 
+/** Минуты от полуночи по Алматы — координата на шкале эфира. */
+export function localMinutes(date = new Date()) {
+  const p = parts(date);
+  return (+p.hour === 24 ? 0 : +p.hour) * 60 + +p.minute;
+}
+
+export function localClock(date = new Date()) {
+  const p = parts(date);
+  return `${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+}
+
 export function formatLocal(date = new Date()) {
   const p = parts(date);
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;

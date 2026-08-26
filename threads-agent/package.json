@@ -10,6 +10,7 @@
     "generate": "node bin/agent.js generate",
     "publish": "node bin/agent.js publish",
     "run": "node bin/agent.js run",
+    "ui": "node bin/agent.js ui",
     "status": "node bin/agent.js status",
     "test": "node --test test/*.test.js"
   }
