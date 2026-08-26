@@ -1,9 +1,8 @@
 # Один сервис на всё: планировщик, Telegram-бот и пульт в одном процессе.
 # У state.json должен быть ровно один владелец — не поднимайте вторую копию.
 #
-#   sudo cp deploy/threads-agent.service /etc/systemd/system/
-#   sudo systemctl daemon-reload && sudo systemctl enable --now threads-agent
-#   journalctl -u threads-agent -f
+# Файл — шаблон: deploy/install.sh подставляет путь к node, каталог, пользователя
+# и лимиты памяти. Руками правьте уже установленную копию в /etc/systemd/system.
 [Unit]
 Description=Threads-агент: Алматы и Казахстан
 Documentation=https://github.com/exeslam/amir/tree/main/threads-agent
@@ -15,16 +14,25 @@ Type=simple
 User=threads
 WorkingDirectory=/opt/threads-agent
 EnvironmentFile=/opt/threads-agent/.env
-ExecStart=/usr/bin/node bin/agent.js run --ui
+ExecStart=__NODE__ bin/agent.js run --ui
 Restart=always
 RestartSec=10
-# Пережить перезагрузку и не потерять очередь: состояние лежит на диске
-StateDirectory=threads-agent
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=threads-agent
 
-# Ограничения: сервису нужен только свой каталог и сеть
+# Сосед по серверу важнее: под нехваткой ресурсов первым тормозит и умирает агент.
+# MemoryHigh — мягкий тормоз, MemoryMax — жёсткий потолок (для MODEL_PROVIDER=cli
+# поднимите: локальный Claude Code на прогоне берёт заметно больше).
+MemoryHigh=__MEM_HIGH__
+MemoryMax=__MEM_MAX__
+TasksMax=64
+CPUWeight=20
+IOWeight=20
+Nice=10
+OOMPolicy=continue
+
+# Доступ только к своему каталогу: чужой проект агент не увидит и не перепишет
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

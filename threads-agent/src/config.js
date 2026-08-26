@@ -64,6 +64,8 @@ export const config = {
   telegramVerbose: process.env.TELEGRAM_VERBOSE === '1',
   telegramApiBase: process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org',
 
+  runsKeep: num('RUNS_KEEP', 60),
+
   uiPort: num('UI_PORT', 4747),
   uiHost: process.env.UI_HOST ?? '127.0.0.1',
 

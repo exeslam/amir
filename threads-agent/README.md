@@ -69,8 +69,9 @@ node bin/agent.js run --ui  # режим 24/7: цикл + Telegram-бот + пу
 не поднимайте параллельно вторую копию и не смешивайте `run` с отдельными `generate`/`publish` по крону.
 
 ```bash
-# на сервере, от root
-sudo DIR=/opt/threads-agent bash deploy/install.sh
+# на сервере: сначала проверка, потом установка
+bash deploy/preflight.sh
+sudo NODE_BIN=$(command -v node) bash deploy/install.sh
 sudo nano /opt/threads-agent/.env      # ключи, TELEGRAM_ADMIN_IDS
 sudo systemctl restart threads-agent
 
@@ -91,6 +92,35 @@ ssh -L 4747:127.0.0.1:4747 you@server   # дальше http://localhost:4747
 
 Отдельный сервер не обязателен: бот работает через long polling, белый IP и вебхук не нужны —
 подойдёт домашняя машина или Raspberry Pi, лишь бы не засыпала.
+
+### Если на сервере уже что-то живёт
+
+Агент задуман как сосед: ни базы, ни nginx, ни открытых портов, ни правок в cron и файрволе.
+Пишет он только в свой `state/`, а `ProtectSystem=strict` в юните не даст ему увидеть чужой проект.
+Опасных мест ровно три, и `deploy/preflight.sh` проверяет каждое, ничего при этом не меняя:
+
+1. **Версия Node.** Ставить системный Node 20+ поверх сервера, где соседний проект живёт на 16-м, —
+   самый простой способ его сломать. Установщик системный node не трогает вообще: он берёт
+   `NODE_BIN` (или тот, что в `PATH`), проверяет версию и вписывает абсолютный путь прямо в юнит.
+   Отдельная сборка или nvm-версия годится: `sudo NODE_BIN=/home/you/.nvm/versions/node/v22/bin/node bash deploy/install.sh`.
+2. **Память.** Сам процесс держит ~80 МБ, суточный прогон поднимается до ~350 МБ. На 1 ГБ VPS
+   этот пик может привести OOM-killer к соседу. Поэтому в юните `MemoryHigh=192M` и `MemoryMax=512M`
+   плюс `Nice=10`, `CPUWeight=20`: под нехваткой ресурсов первым тормозит и умирает агент.
+   Меняется при установке: `MEM_MAX=1G sudo bash deploy/install.sh` — это нужно для
+   `MODEL_PROVIDER=cli`, локальный Claude Code на прогоне берёт заметно больше.
+3. **Порт пульта.** 4747 может быть занят. Порт слушается только на localhost, наружу не смотрит,
+   но при конфликте сервис не поднимется — `UI_PORT=5000` в `.env` решает.
+
+Разбор прогонов (`state/runs/*.json`, десятки килобайт в день) сам подчищается: хранятся последние
+60 файлов, меняется через `RUNS_KEEP`.
+
+Откат не оставляет следов:
+
+```bash
+sudo systemctl disable --now threads-agent
+sudo rm -rf /opt/threads-agent /etc/systemd/system/threads-agent.service
+sudo userdel threads
+```
 
 ## Telegram
 

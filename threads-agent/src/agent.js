@@ -20,6 +20,11 @@ function saveRun(day, payload) {
   const dir = path.join(STATE_DIR, 'runs');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${day}.json`), JSON.stringify(payload, null, 2));
+
+  // Разбор прогона — это CONTEXT целиком, десятки килобайт в день. На сервере,
+  // где живёт не только агент, каталог не должен расти бесконечно.
+  const old = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().slice(0, -config.runsKeep);
+  for (const f of old) fs.rmSync(path.join(dir, f), { force: true });
 }
 
 /** Суточный прогон: один вызов модели, дальше только публикация по расписанию. */
