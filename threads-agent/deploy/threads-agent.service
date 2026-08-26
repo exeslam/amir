@@ -1,0 +1,39 @@
+# Один сервис на всё: планировщик, Telegram-бот и пульт в одном процессе.
+# У state.json должен быть ровно один владелец — не поднимайте вторую копию.
+#
+#   sudo cp deploy/threads-agent.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now threads-agent
+#   journalctl -u threads-agent -f
+[Unit]
+Description=Threads-агент: Алматы и Казахстан
+Documentation=https://github.com/exeslam/amir/tree/main/threads-agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=threads
+WorkingDirectory=/opt/threads-agent
+EnvironmentFile=/opt/threads-agent/.env
+ExecStart=/usr/bin/node bin/agent.js run --ui
+Restart=always
+RestartSec=10
+# Пережить перезагрузку и не потерять очередь: состояние лежит на диске
+StateDirectory=threads-agent
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=threads-agent
+
+# Ограничения: сервису нужен только свой каталог и сеть
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/threads-agent/state
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

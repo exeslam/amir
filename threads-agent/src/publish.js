@@ -3,6 +3,7 @@ import { inWindow, formatLocal } from './almaty.js';
 import { due } from './schedule.js';
 import { publishText, publishingLimit } from './threads.js';
 import { blockedReason, noteApiError, noteApiSuccess, save } from './state.js';
+import { bus } from './events.js';
 
 /** Публикация одного элемента очереди. Возвращает true, если он ушёл. */
 export async function publishOne(state, item, { limit, log = () => {} }) {
@@ -29,6 +30,7 @@ export async function publishOne(state, item, { limit, log = () => {} }) {
     state.published.push({ id, kind: item.kind, at: item.publishedAt, text: item.text });
     noteApiSuccess(state);
     log(`опубликовано (${item.kind}): ${item.text.slice(0, 60)}…`);
+    bus.emit('published', item);
     return true;
   } catch (err) {
     item.attempts += 1;
@@ -36,6 +38,7 @@ export async function publishOne(state, item, { limit, log = () => {} }) {
     if (item.attempts >= 3) {
       item.status = 'failed';
       log(`${item.id} — отказ после ${item.attempts} попыток: ${err.message}`);
+      bus.emit('failed', item);
     } else {
       item.dueAt = new Date(Date.now() + 15 * 60000).toISOString();
       log(`${item.id} — ошибка (${err.message}), перенос на 15 минут`);

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { STATE_DIR, KILL_FILE, config } from './config.js';
+import { bus } from './events.js';
 
 const FILE = path.join(STATE_DIR, 'state.json');
 
@@ -40,7 +41,18 @@ export function killed() {
 export function stop(state, reason) {
   state.stopped = true;
   state.stopReason = reason;
-  return save(state);
+  save(state);
+  bus.emit('stopped', reason);
+  return state;
+}
+
+// Планировщик, бот и пульт живут в одном процессе, но пишут в один файл.
+// Любое чтение-изменение-запись идёт через эту очередь, иначе они затирают друг друга.
+let chain = Promise.resolve();
+export function withLock(fn) {
+  const next = chain.then(fn, fn);
+  chain = next.then(() => {}, () => {});
+  return next;
 }
 
 export function resume(state) {

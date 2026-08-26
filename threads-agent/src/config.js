@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const STATE_DIR = path.join(ROOT, 'state');
+// STATE_DIR выносится наружу: тесты и вторая копия агента не трогают рабочее состояние.
+export const STATE_DIR = process.env.STATE_DIR ? path.resolve(process.env.STATE_DIR) : path.join(ROOT, 'state');
 export const KILL_FILE = path.join(STATE_DIR, 'KILL');
 
 // Минималистичный .env-парсер: зависимостей у проекта нет принципиально.
@@ -49,6 +50,14 @@ export const config = {
   repliesPerDay: num('REPLIES_PER_DAY', 14),
   replyGapMinMinutes: num('REPLY_GAP_MIN_MINUTES', 20),
   replyGapMaxMinutes: num('REPLY_GAP_MAX_MINUTES', 90),
+
+  telegramToken: process.env.TELEGRAM_BOT_TOKEN ?? '',
+  telegramAdmins: list('TELEGRAM_ADMIN_IDS', []),
+  telegramVerbose: process.env.TELEGRAM_VERBOSE === '1',
+  telegramApiBase: process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org',
+
+  uiPort: num('UI_PORT', 4747),
+  uiHost: process.env.UI_HOST ?? '127.0.0.1',
 
   maxRejectRate: num('MAX_REJECT_RATE', 0.7),
   maxConsecutiveApiErrors: num('MAX_CONSECUTIVE_API_ERRORS', 3),

@@ -1,15 +1,12 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { ROOT, STATE_DIR, config } from './config.js';
 import * as store from './state.js';
 import { localDay, localClock, localMinutes, inWindow } from './almaty.js';
-import { inspectText } from './guardrails.js';
-import { publishOne, currentLimit } from './publish.js';
+import { currentLimit } from './publish.js';
+import { runGeneration, runPublish, publishItem, setItemStatus, editItem, stopAgent, resumeAgent } from './agent.js';
 
-const run = promisify(execFile);
 const APP = path.join(ROOT, 'web', 'app.html');
 
 /** Страница живёт без обвязки (её же можно опубликовать как есть) — скелет добавляем здесь. */
@@ -93,60 +90,25 @@ async function readBody(req) {
 }
 
 async function handleCommand(name) {
-  const state = store.load();
-  if (name === 'stop') {
-    fs.mkdirSync(STATE_DIR, { recursive: true });
-    fs.writeFileSync(path.join(STATE_DIR, 'KILL'), `stopped ${new Date().toISOString()}\n`);
-    return { state: await view(store.load()), message: 'Агент остановлен' };
-  }
-  if (name === 'resume') {
-    store.resume(state);
-    return { state: await view(store.load()), message: 'Работа возобновлена' };
-  }
-  if (name === 'generate' || name === 'publish') {
-    const { stdout } = await run(process.execPath, [path.join(ROOT, 'bin', 'agent.js'), name], { cwd: ROOT });
-    const line = stdout.trim().split('\n').at(-1) ?? '';
-    return { state: await view(store.load()), message: line.replace(/^\[.*?\]\s*/, '') || 'Готово' };
-  }
-  throw new Error(`неизвестная команда: ${name}`);
+  const ops = { generate: runGeneration, publish: runPublish, stop: stopAgent, resume: resumeAgent };
+  const op = ops[name];
+  if (!op) throw new Error(`неизвестная команда: ${name}`);
+  const res = await op();
+  return { state: await view(store.load()), message: res.message };
 }
 
 async function handleItem(id, { action, text }) {
-  const state = store.load();
-  const item = state.queue.find((i) => i.id === id);
-  if (!item) throw new Error('элемент очереди не найден');
-
-  if (action === 'skip') {
-    item.status = 'skipped';
-    store.save(state);
-    return { state: await view(state), message: 'Пропущено' };
-  }
-  if (action === 'restore') {
-    item.status = 'pending';
-    store.save(state);
-    return { state: await view(state), message: 'Вернули в очередь' };
-  }
-  if (action === 'edit') {
-    const reason = inspectText(text);
-    if (reason) throw new Error(`Так публиковать нельзя — ${reason}`);
-    item.text = text;
-    store.save(state);
-    return { state: await view(state), message: 'Текст сохранён' };
-  }
-  if (action === 'publish') {
-    const blocked = store.blockedReason(state);
-    if (blocked) throw new Error(blocked);
-    const limit = await currentLimit();
-    const ok = await publishOne(state, item, { limit });
-    store.save(state);
-    const message = !ok
-      ? `Не ушло: ${item.error ?? item.status}`
-      : config.dryRun
-        ? 'Сухой прогон: помечено как отправленное, в Threads не ушло'
-        : 'Ушло в Threads';
-    return { state: await view(state), message };
-  }
-  throw new Error(`неизвестное действие: ${action}`);
+  const ops = {
+    skip: () => setItemStatus(id, 'skipped'),
+    restore: () => setItemStatus(id, 'pending'),
+    edit: () => editItem(id, text),
+    publish: () => publishItem(id),
+  };
+  const op = ops[action];
+  if (!op) throw new Error(`неизвестное действие: ${action}`);
+  const res = await op();
+  if (!res.ok && (action === 'edit' || action === 'skip' || action === 'restore')) throw new Error(res.message);
+  return { state: await view(store.load()), message: res.message };
 }
 
 export function serve({ port = 4747, host = '127.0.0.1' } = {}) {
