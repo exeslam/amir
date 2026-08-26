@@ -361,7 +361,7 @@ const DEMO = {
   lastRunDay: '2026-08-26',
   stats: { submitted: 16, kept: 11, rejected: 5, modelDropped: 4, rejectRate: 0.3125 },
   quota: { posts: { used: 1, quota: 250 }, replies: { used: 4, quota: 1000 } },
-  usage: { input_tokens: 4120, cache_read_input_tokens: 5980, output_tokens: 2360 },
+  usage: { input_tokens: 9840, cache_read_input_tokens: 0, output_tokens: 7310 },
   notes: 'CONTEXT сегодня перекошен в сторону смога и аренды: четыре из двадцати источников про одно и то же. Два поста про инверсию писать не стал.',
   queue: [
     { id: 'reply-0', kind: 'reply', minutes: 560, localTime: '09:20', status: 'published', risk: 'low',
@@ -545,8 +545,8 @@ function renderTiles(s) {
   const rate = s.stats?.rejectRate ?? 0;
   const rateClass = rate > 0.7 ? 'danger' : rate > 0.45 ? 'warn' : '';
   const cache = s.usage?.cache_read_input_tokens ?? 0;
-  const input = s.usage?.input_tokens ?? 0;
-  const cacheShare = cache + input ? cache / (cache + input) : 0;
+  const input = (s.usage?.input_tokens ?? 0) + cache;
+  const output = s.usage?.output_tokens ?? 0;
 
   $('#tiles').innerHTML = `
     <div class="panel tile">
@@ -568,10 +568,9 @@ function renderTiles(s) {
       <span class="meter ${rateClass}"><i style="width:${Math.min(100, rate * 100)}%"></i></span>
     </div>
     <div class="panel tile">
-      <span class="label">Из кэша</span>
-      <span class="value">${pct(cacheShare)}</span>
-      <span class="note">вход ${input.toLocaleString('ru')} · выход ${(s.usage?.output_tokens ?? 0).toLocaleString('ru')}</span>
-      <span class="meter"><i style="width:${Math.round(cacheShare * 100)}%"></i></span>
+      <span class="label">Токены прогона</span>
+      <span class="value">${((input + output) / 1000).toFixed(1)}<small>k</small></span>
+      <span class="note">вход ${input.toLocaleString('ru')} · выход ${output.toLocaleString('ru')}${cache ? ` · из кэша ${cache.toLocaleString('ru')}` : ''}</span>
     </div>`;
 }
 

@@ -33,6 +33,8 @@ export const config = {
   anthropicKey: process.env.ANTHROPIC_API_KEY ?? '',
   model: process.env.AGENT_MODEL ?? 'claude-opus-5',
   maxTokens: num('AGENT_MAX_TOKENS', 6000),
+  // Кэш окупается только при прогонах чаще, чем раз в час (TTL кэша — максимум час).
+  cachePrompt: process.env.CACHE_PROMPT === '1',
 
   threadsToken: process.env.THREADS_ACCESS_TOKEN ?? '',
   threadsUserId: process.env.THREADS_USER_ID ?? 'me',

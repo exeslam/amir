@@ -14,8 +14,13 @@ export class ModelError extends Error {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Один вызов в сутки. Системный промпт помечен cache_control — при ежедневном
- * прогоне он читается из кэша, платим в основном за CONTEXT.
+ * Один вызов в сутки.
+ *
+ * Кэш промпта здесь по умолчанию ВЫКЛЮЧЕН, и это осознанно: максимальный TTL
+ * кэша — час, а между прогонами сутки. Запись в кэш стоит 1.25× от обычного
+ * входа, чтения не случится никогда — то есть кэш при таком расписании только
+ * добавляет четверть цены. Включайте CACHE_PROMPT=1, если гоняете чаще
+ * (несколько прогонов в час) — тогда он окупается со второго вызова.
  */
 export async function complete({ system, user, retries = 2 }) {
   let lastErr;
@@ -33,7 +38,9 @@ export async function complete({ system, user, retries = 2 }) {
         body: JSON.stringify({
           model: config.model,
           max_tokens: config.maxTokens,
-          system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+          system: [config.cachePrompt
+            ? { type: 'text', text: system, cache_control: { type: 'ephemeral' } }
+            : { type: 'text', text: system }],
           messages: [{ role: 'user', content: user }],
         }),
       });
