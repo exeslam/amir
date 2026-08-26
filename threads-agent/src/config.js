@@ -30,6 +30,12 @@ const list = (key, def = []) =>
     : def;
 
 export const config = {
+  // api — прямой вызов Messages API по ключу; cli — локальный Claude Code по подписке
+  provider: (process.env.MODEL_PROVIDER ?? 'api') === 'cli' ? 'cli' : 'api',
+  claudeBin: process.env.CLAUDE_BIN ?? 'claude',
+  claudeCwd: process.env.CLAUDE_CWD ?? ROOT,
+  claudeTimeoutMs: num('CLAUDE_TIMEOUT_MS', 10 * 60000),
+
   anthropicKey: process.env.ANTHROPIC_API_KEY ?? '',
   model: process.env.AGENT_MODEL ?? 'claude-opus-5',
   maxTokens: num('AGENT_MAX_TOKENS', 6000),

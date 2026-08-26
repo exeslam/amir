@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, config } from './config.js';
-import { complete, parseJson } from './anthropic.js';
+import { complete, parseJson } from './model.js';
 import { collectContext, renderContext, renderRecent } from './collect.js';
 import { screen } from './guardrails.js';
 import { localDay, formatLocal } from './almaty.js';
